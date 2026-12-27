@@ -3,6 +3,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#222;background:#fff8e8;line-height:1.5}
 .wrap{max-width:760px;margin:auto;padding:20px}.top{background:#125c3a;color:#fff;text-align:center;padding:14px;font-weight:800;font-size:19px}
+.timer{position:sticky;top:0;z-index:900;background:#a84a0d;color:#fff;text-align:center;padding:10px 12px;font-size:19px;font-weight:800}
+.timer b{font-size:24px;font-variant-numeric:tabular-nums;background:#fff;color:#a84a0d;border-radius:8px;padding:2px 10px;margin-left:6px;white-space:nowrap}
 h1{font-size:44px;line-height:1.08;margin:26px 0 12px;color:#125c3a}h2{font-size:32px;color:#125c3a;margin:38px 0 12px}
 .sub{font-size:23px}.price{background:#fff;border:3px solid #e86a17;border-radius:18px;padding:22px;text-align:center;margin:24px 0}
 .old{text-decoration:line-through;color:#777;font-size:22px}.now{font-size:58px;font-weight:900;color:#e86a17;line-height:1}
@@ -13,7 +15,7 @@ img{width:100%;border-radius:14px;border:1px solid #ddd}.grid{display:grid;grid-
 .badge{display:inline-block;background:#125c3a;color:#fff;padding:6px 12px;border-radius:99px;font-weight:800}
 details{background:#fff;border-radius:12px;padding:16px;margin:10px 0;font-size:20px}summary{font-weight:800;cursor:pointer}
 .sticky{position:sticky;bottom:0;background:#fff8e8;padding:10px 0}.warn{font-size:15px;color:#666;margin:34px 0}
-@media(max-width:560px){h1{font-size:36px}.now{font-size:50px}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){h1{font-size:36px}.now{font-size:50px}.grid{grid-template-columns:1fr 1fr}.timer{font-size:16px;padding:9px 8px}.timer b{font-size:20px;padding:1px 8px}}
 /* Modal checkout por cima da página */
 .modal{position:fixed;inset:0;z-index:9999;display:none;background:rgba(20,15,5,.72)}
 .modal.open{display:flex;align-items:center;justify-content:center}
@@ -34,6 +36,7 @@ body.locked{overflow:hidden}
 @media(max-width:560px){.modal-box{width:100vw;height:100dvh;border-radius:0}.modal-head strong{font-size:17px}}
 </style></head><body>
 <div class="top">SÓ INGREDIENTE DE CASA • LETRA GRANDE • PIX ÚNICO</div>
+<div class="timer" role="timer" aria-label="Tempo restante da oferta desta página"><span id="timerText">Oferta desta página termina em</span><b id="timerCount">15:00</b></div>
 <main class="wrap">
 <span class="badge">PARA QUEM TIROU O AÇÚCAR DA ROTINA</span>
 <h1>200 receitas sem açúcar. Sem ficar pensando no que cozinhar.</h1>
@@ -98,8 +101,25 @@ body.locked{overflow:hidden}
 </div>
 
 <script>
+/* Temporizador honesto por sessão: 15 min nesta página.
+   Não afirma que o preço some para sempre; nova sessão pode reiniciar. */
+(function(){
+  var DUR=15*60*1000, KEY='ofertaPaginaDeadline', el=document.getElementById('timerCount'), tx=document.getElementById('timerText'), deadline;
+  try{deadline=parseInt(sessionStorage.getItem(KEY),10)||0;}catch(e){deadline=0;}
+  if(!deadline || deadline>Date.now()+DUR){deadline=Date.now()+DUR; try{sessionStorage.setItem(KEY,String(deadline));}catch(e){}}
+  function tick(){
+    var left=deadline-Date.now();
+    if(left<=0){el.textContent='00:00';tx.textContent='Tempo desta página acabou — confira o preço atual abaixo';return;}
+    var s=Math.ceil(left/1000), m=Math.floor(s/60), r=s%60;
+    el.textContent=(m<10?'0':'')+m+':'+(r<10?'0':'')+r;
+    setTimeout(tick,250);
+  }
+  tick();
+})();
+</script>
+<script>
 /* ===== CONFIGURE AQUI: cole o link do checkout Kiwify ===== */
-const CHECKOUT_URL = "COLE_AQUI_LINK_KIWIFY";
+const CHECKOUT_URL = "https://pay.kiwify.com.br/9rDKkgm";
 /* ========================================================== */
 
 (function(){
